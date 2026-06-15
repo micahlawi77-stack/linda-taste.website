@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog & Stories — Ember & Thyme</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --charcoal: #1C1C1A; --cream: #F5ECD7; --amber: #C8622A;
+      --sage: #7A9E7E; --ivory: #FAF7F0;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--ivory); color: var(--charcoal); font-family: var(--sans); font-weight: 300; overflow-x: hidden; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 1.4rem 4rem; background: rgba(28,28,26,0.97); box-shadow: 0 2px 24px rgba(0,0,0,0.3); }
+    .nav-logo { font-family: var(--serif); font-size: 1.5rem; color: var(--ivory); text-decoration: none; }
+    .nav-logo span { color: var(--amber); }
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a { color: var(--cream); text-decoration: none; font-size: 0.85rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; transition: opacity 0.2s, color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--amber); }
+    .nav-reserve { background: var(--amber); color: var(--ivory) !important; padding: 0.55rem 1.4rem; border-radius: 2px; opacity: 1 !important; }
+
+    .page-hero { position: relative; height: 55vh; min-height: 380px; display: flex; align-items: flex-end; overflow: hidden; }
+    .page-hero-bg { position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,28,26,0.92) 0%, rgba(28,28,26,0.15) 65%), url('https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=1600&q=80') center/cover no-repeat; }
+    .page-hero-content { position: relative; z-index: 2; padding: 0 4rem 4rem; max-width: 700px; }
+    .page-eyebrow { font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.8rem; }
+    .page-title { font-family: var(--serif); font-size: clamp(2.4rem, 6vw, 4rem); color: var(--ivory); line-height: 1.1; margin-bottom: 1rem; }
+    .page-title em { font-style: italic; color: var(--cream); }
+    .page-subtitle { color: rgba(245,236,215,0.65); font-size: 0.95rem; line-height: 1.7; }
+
+    .filter-bar { background: var(--ivory); border-bottom: 1px solid rgba(28,28,26,0.08); padding: 1.2rem 4rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; position: sticky; top: 72px; z-index: 80; }
+    .filter-label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: #888; margin-right: 0.4rem; }
+    .filter-btn { padding: 0.4rem 1rem; border: 1.5px solid rgba(28,28,26,0.15); border-radius: 20px; background: none; font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #666; cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .filter-btn.active { background: var(--amber); border-color: var(--amber); color: var(--ivory); }
+
+    .blog-layout { max-width: 1200px; margin: 0 auto; padding: 5rem 4rem 6rem; display: grid; grid-template-columns: 1fr 300px; gap: 5rem; align-items: start; }
+
+    .featured-post { display: grid; grid-template-columns: 1fr 1fr; background: var(--charcoal); border-radius: 2px; overflow: hidden; margin-bottom: 4rem; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+    .featured-post:hover { transform: translateY(-4px); box-shadow: 0 20px 48px rgba(28,28,26,0.18); }
+    .featured-img { position: relative; overflow: hidden; }
+    .featured-img img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; display: block; transition: transform 0.5s; }
+    .featured-post:hover .featured-img img { transform: scale(1.04); }
+    .featured-tag { position: absolute; top: 1.2rem; left: 1.2rem; background: var(--amber); color: var(--ivory); font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.3rem 0.7rem; border-radius: 1px; }
+    .featured-content { padding: 3rem; display: flex; flex-direction: column; justify-content: center; }
+    .featured-badge { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 1rem; }
+    .featured-title { font-family: var(--serif); font-size: clamp(1.4rem, 2.5vw, 1.9rem); color: var(--ivory); line-height: 1.2; margin-bottom: 1rem; }
+    .featured-title em { font-style: italic; }
+    .featured-excerpt { color: rgba(245,236,215,0.6); font-size: 0.88rem; line-height: 1.75; margin-bottom: 1.8rem; }
+    .featured-meta { display: flex; align-items: center; gap: 1rem; }
+    .featured-meta img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .meta-name { font-size: 0.8rem; color: var(--cream); }
+    .meta-date { font-size: 0.72rem; color: rgba(245,236,215,0.4); }
+    .read-more { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); margin-top: 1.5rem; text-decoration: none; transition: gap 0.2s; }
+    .read-more:hover { gap: 0.8rem; }
+
+    .posts-section-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #999; margin-bottom: 1.8rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(28,28,26,0.08); }
+    .posts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+    .post-card { cursor: pointer; transition: transform 0.3s; }
+    .post-card:hover { transform: translateY(-4px); }
+    .post-card-img { position: relative; overflow: hidden; border-radius: 2px; margin-bottom: 1.2rem; }
+    .post-card-img img { width: 100%; height: 210px; object-fit: cover; display: block; transition: transform 0.4s; }
+    .post-card:hover .post-card-img img { transform: scale(1.05); }
+    .post-cat { position: absolute; bottom: 0.8rem; left: 0.8rem; background: rgba(28,28,26,0.75); backdrop-filter: blur(4px); color: var(--cream); font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 1px; }
+    .post-date { font-size: 0.7rem; color: #aaa; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+    .post-title { font-family: var(--serif); font-size: 1.15rem; color: var(--charcoal); line-height: 1.3; margin-bottom: 0.6rem; }
+    .post-title em { font-style: italic; color: var(--amber); }
+    .post-excerpt { font-size: 0.83rem; color: #6a6a64; line-height: 1.7; margin-bottom: 0.8rem; }
+    .post-author { display: flex; align-items: center; gap: 0.6rem; }
+    .post-author img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+    .post-author-name { font-size: 0.75rem; color: #888; }
+
+    .load-more-wrap { text-align: center; margin-top: 3.5rem; }
+    .load-more-btn { background: none; border: 1.5px solid rgba(28,28,26,0.2); padding: 0.85rem 2.5rem; font-family: var(--sans); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--charcoal); cursor: pointer; border-radius: 2px; transition: all 0.2s; }
+    .load-more-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+    .sidebar { position: sticky; top: 130px; }
+    .sidebar-widget { margin-bottom: 3rem; }
+    .widget-title { font-family: var(--serif); font-size: 1.05rem; color: var(--charcoal); margin-bottom: 1.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid rgba(28,28,26,0.1); }
+
+    .newsletter-widget { background: var(--charcoal); padding: 1.8rem; border-radius: 2px; }
+    .newsletter-widget .widget-title { color: var(--ivory); border-color: rgba(245,236,215,0.1); }
+    .newsletter-widget p { font-size: 0.82rem; color: rgba(245,236,215,0.55); line-height: 1.65; margin-bottom: 1.2rem; }
+    .newsletter-input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(245,236,215,0.12); border-radius: 2px; padding: 0.75rem 1rem; font-family: var(--sans); font-size: 0.85rem; color: var(--cream); outline: none; margin-bottom: 0.7rem; transition: border-color 0.2s; }
+    .newsletter-input::placeholder { color: rgba(245,236,215,0.25); }
+    .newsletter-input:focus { border-color: var(--amber); }
+    .newsletter-btn { width: 100%; background: var(--amber); color: var(--ivory); border: none; border-radius: 2px; padding: 0.75rem; font-family: var(--sans); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+    .newsletter-btn:hover { background: #a84e1e; }
+
+    .cat-list { list-style: none; }
+    .cat-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0; border-bottom: 1px dashed rgba(28,28,26,0.08); cursor: pointer; }
+    .cat-list li:last-child { border-bottom: none; }
+    .cat-name { font-size: 0.85rem; color: var(--charcoal); transition: color 0.2s; }
+    .cat-list li:hover .cat-name { color: var(--amber); }
+    .cat-count { font-size: 0.72rem; background: rgba(28,28,26,0.07); color: #888; padding: 0.15rem 0.55rem; border-radius: 10px; }
+
+    .recent-post { display: flex; gap: 0.9rem; padding: 0.8rem 0; border-bottom: 1px dashed rgba(28,28,26,0.08); cursor: pointer; }
+    .recent-post:last-child { border-bottom: none; }
+    .recent-post img { width: 58px; height: 58px; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+    .recent-title { font-family: var(--serif); font-size: 0.85rem; color: var(--charcoal); line-height: 1.35; margin-bottom: 0.25rem; transition: color 0.2s; }
+    .recent-post:hover .recent-title { color: var(--amber); }
+    .recent-date { font-size: 0.7rem; color: #aaa; }
+
+    .tags-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag-pill { padding: 0.35rem 0.85rem; border: 1px solid rgba(28,28,26,0.15); border-radius: 20px; font-size: 0.72rem; color: #666; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+    .tag-pill:hover { border-color: var(--amber); color: var(--amber); }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(28,28,26,0.85); z-index: 200; overflow-y: auto; padding: 2rem; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box { background: var(--ivory); max-width: 760px; width: 100%; border-radius: 2px; overflow: hidden; margin: auto; animation: modalIn 0.35s ease; }
+    @keyframes modalIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+    .modal-hero-img { width: 100%; height: 320px; object-fit: cover; display: block; }
+    .modal-body { padding: 2.5rem 3rem 3rem; }
+    .modal-cat { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.8rem; }
+    .modal-title { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--charcoal); line-height: 1.2; margin-bottom: 1rem; }
+    .modal-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(28,28,26,0.08); }
+    .modal-meta img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+    .modal-meta-name { font-size: 0.82rem; color: var(--charcoal); }
+    .modal-meta-date { font-size: 0.72rem; color: #aaa; }
+    .modal-content p { font-size: 0.95rem; line-height: 1.9; color: #3a3a36; margin-bottom: 1.3rem; }
+    .modal-content h4 { font-family: var(--serif); font-size: 1.2rem; color: var(--charcoal); margin: 2rem 0 0.7rem; }
+    .modal-close { position: fixed; top: 1.5rem; right: 1.5rem; width: 42px; height: 42px; background: var(--ivory); border: none; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 12px rgba(0,0,0,0.2); z-index: 201; transition: background 0.2s; }
+    .modal-close:hover { background: var(--cream); }
+
+    .subscribe-banner { background: var(--cream); text-align: center; padding: 5rem 4rem; }
+    .subscribe-banner .section-eyebrow { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.8rem; }
+    .subscribe-banner h2 { font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.6rem); color: var(--charcoal); margin-bottom: 0.8rem; }
+    .subscribe-banner h2 em { font-style: italic; color: var(--amber); }
+    .subscribe-banner p { color: #6a6a64; font-size: 0.9rem; max-width: 420px; margin: 0 auto 2rem; line-height: 1.7; }
+    .subscribe-form { display: flex; max-width: 440px; margin: 0 auto; }
+    .subscribe-form input { flex: 1; padding: 0.9rem 1.2rem; border: 1.5px solid rgba(28,28,26,0.2); border-right: none; border-radius: 2px 0 0 2px; font-family: var(--sans); font-size: 0.88rem; background: var(--ivory); outline: none; color: var(--charcoal); transition: border-color 0.2s; }
+    .subscribe-form input:focus { border-color: var(--amber); }
+    .subscribe-form button { background: var(--amber); color: var(--ivory); border: none; padding: 0.9rem 1.8rem; font-family: var(--sans); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-radius: 0 2px 2px 0; transition: background 0.2s; white-space: nowrap; }
+    .subscribe-form button:hover { background: #a84e1e; }
+
+    footer { background: #111110; color: rgba(245,236,215,0.5); text-align: center; padding: 2.5rem 4rem; font-size: 0.82rem; }
+    footer a { color: var(--amber); text-decoration: none; }
+
+    .fade-in { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1000px) { .blog-layout { grid-template-columns: 1fr; gap: 3rem; } .sidebar { position: static; } .featured-post { grid-template-columns: 1fr; } .featured-img img { min-height: 240px; height: 240px; } }
+    @media (max-width: 768px) { nav { padding: 1.2rem 1.5rem; } .nav-links { display: none; } .page-hero-content { padding: 0 1.5rem 3rem; } .filter-bar { padding: 1rem 1.5rem; } .blog-layout { padding: 3rem 1.5rem; } .posts-grid { grid-template-columns: 1fr; } .featured-content { padding: 2rem; } .modal-body { padding: 1.5rem 1.5rem 2.5rem; } .modal-hero-img { height: 220px; } .subscribe-form { flex-direction: column; } .subscribe-form input { border-right: 1.5px solid rgba(28,28,26,0.2); border-radius: 2px; border-bottom: none; } .subscribe-form button { border-radius: 2px; } .subscribe-banner { padding: 3.5rem 1.5rem; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">Ember <span>&</span> Thyme</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="blog.html" class="active">Blog</a></li>
+      <li><a href="testimonials.html">Reviews</a></li>
+      <li><a href="contact.html" class="nav-reserve">Reserve</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-content">
+      <p class="page-eyebrow">Stories from the Kitchen</p>
+      <h1 class="page-title">The <em>Journal</em></h1>
+      <p class="page-subtitle">Recipes, seasonal notes, farm visits and the ideas that shape our menu.</p>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" data-cat="all">All Posts</button>
+    <button class="filter-btn" data-cat="recipes">Recipes</button>
+    <button class="filter-btn" data-cat="farm">Farm & Sourcing</button>
+    <button class="filter-btn" data-cat="technique">Technique</button>
+    <button class="filter-btn" data-cat="season">Seasonal Notes</button>
+    <button class="filter-btn" data-cat="events">Events</button>
+  </div>
+
+  <div class="blog-layout">
+    <main>
+      <div class="featured-post fade-in" onclick="openModal('featured')">
+        <div class="featured-img">
+          <img src="first.jpg" alt="Wood fire cooking" />
+          <span class="featured-tag">Featured</span>
+        </div>
+        <div class="featured-content">
+          <div class="featured-badge">Technique · June 2026</div>
+          <h2 class="featured-title">The art of cooking<br>over <em>open fire</em></h2>
+          <p class="featured-excerpt">Wood fire is not a trend — it's the oldest cooking method on earth. Emmanuel explains how Ember & Thyme harnesses live flame, ember beds and smoke to build flavour that no gas burner can replicate.</p>
+          <div class="featured-meta">
+            <img src="chef 4.jpg" alt="Emmanuel" />
+            <div>
+              <div class="meta-name">Emmanuel Raymond</div>
+              <div class="meta-date">June 5, 2026 · 8 min read</div>
+            </div>
+          </div>
+          <span class="read-more">Read Article →</span>
+        </div>
+      </div>
+
+      <p class="posts-section-label">Recent Posts — 6 articles</p>
+      <div class="posts-grid" id="posts-grid">
+
+        <div class="post-card fade-in" data-cat="recipes" onclick="openModal('risotto')">
+          <div class="post-card-img">
+            <img src="butternut squash.jpg" alt="Risotto" />
+            <span class="post-cat">Recipes</span>
+          </div>
+          <div class="post-date">May 22, 2026 · 6 min read</div>
+          <h3 class="post-title">Our butternut squash risotto — <em>step by step</em></h3>
+          <p class="post-excerpt">The dish that almost made our opening menu and never left. Léa walks through every layer of this vegetarian showpiece.</p>
+          <div class="post-author">
+            <img src="chef 3.jpg" alt="Linda" />
+            <span class="post-author-name">Linda James</span>
+          </div>
+        </div>
+
+        <div class="post-card fade-in" data-cat="farm" onclick="openModal('farm')">
+          <div class="post-card-img">
+            <img src="Greenland.jpg" alt="Farm" />
+            <span class="post-cat">Farm & Sourcing</span>
+          </div>
+          <div class="post-date">May 10, 2026 · 5 min read</div>
+          <h3 class="post-title">A morning at <em>Clover Hill Farm</em></h3>
+          <p class="post-excerpt">We spent a Tuesday at our oldest farm partner to see how their heritage pork is raised — and why it tastes so different from anything else.</p>
+          <div class="post-author">
+            <img src="chef 4.jpg" alt="Emmanuel" />
+            <span class="post-author-name">Emmanuel Raymond</span>
+          </div>
+        </div>
+
+        <div class="post-card fade-in" data-cat="season" onclick="openModal('summer')">
+          <div class="post-card-img">
+            <img src="Fire roasted.jpg" alt="Summer produce" />
+            <span class="post-cat">Seasonal Notes</span>
+          </div>
+          <div class="post-date">April 28, 2026 · 4 min read</div>
+          <h3 class="post-title">What we're <em>cooking this summer</em></h3>
+          <p class="post-excerpt">Corn, heirloom tomatoes, stone fruit and the freshest scallops of the year. A preview of where the summer menu is heading.</p>
+          <div class="post-author">
+            <img src="chef 4.jpg" alt="Emmanuel" />
+            <span class="post-author-name">Emmanuel Raymond</span>
+          </div>
+        </div>
+
+        <div class="post-card fade-in" data-cat="technique" onclick="openModal('sauce')">
+          <div class="post-card-img">
+            <img src="Fried.jpg" alt="Sauce making" />
+            <span class="post-cat">Technique</span>
+          </div>
+          <div class="post-date">April 14, 2026 · 7 min read</div>
+          <h3 class="post-title">Why we still make our <em>stocks from scratch</em></h3>
+          <p class="post-excerpt">In an era of shortcuts, our kitchen simmers stocks for 18 hours. Here's exactly why — and how it changes everything on the plate.</p>
+          <div class="post-author">
+            <img src="chef 4.jpg" alt="Emmanuel" />
+            <span class="post-author-name">Emmanuel Raymond</span>
+          </div>
+        </div>
+
+        <div class="post-card fade-in" data-cat="events" onclick="openModal('cookery')">
+          <div class="post-card-img">
+            <img src="restaurant.jpg" alt="Cookery evening" />
+            <span class="post-cat">Events</span>
+          </div>
+          <div class="post-date">March 30, 2026 · 3 min read</div>
+          <h3 class="post-title">Introducing <em>Cookery Evenings</em> at Ember & Thyme</h3>
+          <p class="post-excerpt">Once a month, we open the kitchen to guests. Cook alongside our chefs, eat what you make, and take the recipes home.</p>
+          <div class="post-author">
+            <img src="chef 5.jpg" alt="Daniel" />
+            <span class="post-author-name">Daniel Park</span>
+          </div>
+        </div>
+
+        <div class="post-card fade-in" data-cat="recipes" onclick="openModal('tart')">
+          <div class="post-card-img">
+            <img src="Burnt Honey.jpg" alt="Honey tart" />
+            <span class="post-cat">Recipes</span>
+          </div>
+          <div class="post-date">March 12, 2026 · 5 min read</div>
+          <h3 class="post-title">The story behind our <em>burnt honey tart</em></h3>
+          <p class="post-excerpt">It took Léa eleven attempts to get the burnt honey balance right. Here's the version that made the menu — and a home recipe.</p>
+          <div class="post-author">
+            <img src="chef 5.jpg" alt="Léa" />
+            <span class="post-author-name">Daniel Park</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="load-more-wrap">
+        <button class="load-more-btn" onclick="this.textContent='No more posts to load'">Load More Posts</button>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-widget newsletter-widget">
+        <h4 class="widget-title">The Weekly Table</h4>
+        <p>New recipes, seasonal notes and kitchen stories every Friday.</p>
+        <input class="newsletter-input" type="email" placeholder="your@email.com" />
+        <button class="newsletter-btn" onclick="this.textContent='✓ Subscribed!'">Subscribe Free</button>
+      </div>
+
+      <div class="sidebar-widget">
+        <h4 class="widget-title">Categories</h4>
+        <ul class="cat-list">
+          <li><span class="cat-name">Recipes</span><span class="cat-count">12</span></li>
+          <li><span class="cat-name">Farm & Sourcing</span><span class="cat-count">8</span></li>
+          <li><span class="cat-name">Technique</span><span class="cat-count">9</span></li>
+          <li><span class="cat-name">Seasonal Notes</span><span class="cat-count">11</span></li>
+          <li><span class="cat-name">Events & News</span><span class="cat-count">6</span></li>
+          <li><span class="cat-name">Wine & Drinks</span><span class="cat-count">5</span></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-widget">
+        <h4 class="widget-title">Popular Posts</h4>
+        <div class="recent-post" onclick="openModal('risotto')">
+          <img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=120&q=60" alt="Risotto" />
+          <div><div class="recent-title">Our butternut squash risotto</div><div class="recent-date">May 22, 2026</div></div>
+        </div>
+        <div class="recent-post" onclick="openModal('featured')">
+          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=120&q=60" alt="Fire" />
+          <div><div class="recent-title">The art of cooking over open fire</div><div class="recent-date">June 5, 2026</div></div>
+        </div>
+        <div class="recent-post" onclick="openModal('tart')">
+          <img src="https://images.unsplash.com/photo-1587314168485-3236d6710814?w=120&q=60" alt="Tart" />
+          <div><div class="recent-title">The story behind our burnt honey tart</div><div class="recent-date">March 12, 2026</div></div>
+        </div>
+      </div>
+
+      <div class="sidebar-widget">
+        <h4 class="widget-title">Topics</h4>
+        <div class="tags-cloud">
+          <a class="tag-pill" href="#">Wood Fire</a>
+          <a class="tag-pill" href="#">Pastry</a>
+          <a class="tag-pill" href="#">Lamb</a>
+          <a class="tag-pill" href="#">Hudson Valley</a>
+          <a class="tag-pill" href="#">Natural Wine</a>
+          <a class="tag-pill" href="#">Fermentation</a>
+          <a class="tag-pill" href="#">Vegetables</a>
+          <a class="tag-pill" href="#">Desserts</a>
+          <a class="tag-pill" href="#">Sustainability</a>
+          <a class="tag-pill" href="#">Charcuterie</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="subscribe-banner fade-in">
+    <p class="section-eyebrow">Stay Connected</p>
+    <h2>Get the journal <em>every Friday</em></h2>
+    <p>Recipes, seasonal menus, farm visits and the stories behind the plates — delivered free.</p>
+    <div class="subscribe-form">
+      <input type="email" placeholder="Enter your email address" />
+      <button onclick="this.textContent='✓ Done!'">Subscribe</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Linda & Taste Jalingo, Nigeria · <a href="tel:8035651902">(234) 803-565-1902</a> · <a href="mailto:lindajames5546@gmail.com">lindajames5546@gmail.com</a></p>
+  </footer>
+
+  <div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.cat;
+        document.querySelectorAll('.post-card').forEach(card => {
+          card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+        });
+      });
+    });
+
+    const articles = {
+      featured: {
+        img: 'first.jpg',
+        cat: 'Technique', title: 'The art of cooking over open fire',
+        authorImg: 'chef 4.jpg',
+        author: 'Emmanuel Raymond', date: 'June 5, 2026',
+        body: `<p>Wood fire is not a trend. It's the oldest cooking method on earth, predating every technique, every appliance, every culinary school. At Linda & Taste, it's the anchor of everything we do.</p><h4>Why fire changes food</h4><p>Gas is consistent. Induction is precise. But neither creates the Maillard reaction with quite the same depth as open flame. The smoke compounds, the radiant heat, the live element of a wood fire — these are not replicable. You can taste it in the first bite of our lamb.</p><p>We use three types of wood depending on the protein: apple and cherry for pork and poultry, oak for beef and lamb, and beech for fish. The wood is sourced from a single supplier in the Catskills who delivers fresh-cut splits twice a week.</p><h4>Reading the fire</h4><p>The hardest skill to teach is reading the bed. A live flame cooks the surface fast; what you want for most proteins is a deep ember bed — that even, red-hot glow that radiates consistent heat without harsh flare. Our chefs spend their first three months at Linda & Taste doing nothing but managing the hearth. Not cooking over it — just learning it.</p><h4>The future of fire cooking</h4><p>There's a generation of chefs rediscovering hearth cooking. It's not nostalgia. It's a recognition that the oldest method is also, in many ways, the most honest one. The fire doesn't lie. Neither does the food.</p>`
+      },
+      risotto: {
+        img: 'Butternut squash.jpg',
+        cat: 'Recipes', title: 'Our butternut squash risotto — step by step',
+        authorImg: 'chef 3.jpg',
+        author: 'Linda James', date: 'May 22, 2026',
+        body: `<p>This risotto almost made our opening menu in 2018. When it finally appeared three months in, it never left. Here's how we make it.</p><h4>The squash</h4><p>Butternut squash from Clover Hill Farm, halved, oiled and roasted whole at 200°C until completely collapsed — about 75 minutes. The caramelisation that happens in the last 20 minutes is everything. Don't rush it.</p><h4>The base</h4><p>White onion and a generous amount of unsalted butter. No celery, no carrot. We want pure, clean sweetness. The onion goes in cold and comes up slowly over 20 minutes. Arborio rice, toasted dry for two minutes before the wine goes in.</p><h4>The finish</h4><p>Roasted squash purée stirred through at the end, a final knob of cold butter beaten in off the heat, and aged pecorino. The truffle oil is added at the last second — just a few drops. Crispy sage leaves and toasted pepitas on top. At home, the key is patience. Each ladle of stock should be absorbed completely before the next.</p>`
+      },
+      farm: {
+        img: 'Greenland.jpg',
+        cat: 'Farm & Sourcing', title: 'A morning at Clover Hill Farm',
+        authorImg: 'chef 4.jpg',
+        author: 'Emmanuel Raymond', date: 'May 10, 2026',
+        body: `<p>We've been buying from Clover Hill since we opened in 2018. Jake and Priya Chen run 340 acres in the Hudson Valley — pork, poultry, vegetables and the best eggs I've ever cracked into a pan.</p><h4>The pigs</h4><p>Heritage Berkshire crossed with Tamworth — a breed chosen for fat marbling over growth speed. The animals are raised on pasture and woodland, supplemented with grain from an on-site mill. They're slaughtered at 9–10 months, about twice the age of commercial pork. The difference in flavour is extraordinary.</p><h4>Why provenance matters on the plate</h4><p>When I cook the pork belly from Clover Hill, I don't need to do much to it. The fat is already flavoured by everything the animal ate. I braise it for 12 hours with nothing more than stock and aromatics, and it tells its own story. We list Clover Hill on our menu because they deserve the credit.</p>`
+      },
+      summer: {
+        img: 'Fire roasted.jpg',
+        cat: 'Seasonal Notes', title: "What we're cooking this summer",
+        authorImg: 'chef 4.jpg',
+        author: 'Emmanuel Raymond', date: 'April 28, 2026',
+        body: `<p>Summer in the Hudson Valley arrives with an abundance that makes menu writing feel like trying to choose between good and good. Here's where we're headed for the next three months.</p><h4>Corn</h4><p>We'll be doing more with sweet corn than ever before — a bisque with smoked paprika cream as a starter, a corn purée under our seared scallops, and a corn ice cream on the dessert menu that Léa has been perfecting since March.</p><h4>Heirloom tomatoes</h4><p>Our Heritage Tomato & Burrata dish comes back every summer. The tomatoes from Meadow View Farm are so extraordinary in July and August that our job is simply to present them honestly.</p><h4>Stone fruit</h4><p>Peaches and plums from Sunset Ridge Orchard arrive in early July. Expect them alongside lavender cream in a dessert and in a gastrique with the duck breast.</p>`
+      },
+      sauce: {
+        img: 'Fried.jpg',
+        cat: 'Technique', title: 'Why we still make our stocks from scratch',
+        authorImg: 'chef 4.jpg',
+        author: 'Emmanuel Raymond', date: 'April 14, 2026',
+        body: `<p>In an era of shortcuts, our kitchen simmers stocks for 18 hours. Every morning begins the same way: roasting bones, sweating aromatics, covering with cold water and beginning the long, slow draw of flavour that everything else on the menu depends on.</p><h4>What stock does</h4><p>A good stock is invisible. You don't taste it — you taste everything it makes better. The richness in a sauce, the body in a risotto, the depth in a braise. Reduce a stock made from properly roasted bones and 18 hours of gentle simmering, and you end up with something that tastes of the animal itself.</p><h4>The alternative</h4><p>We've tried commercial stocks. In a blind tasting with our kitchen team, every single chef picked the house-made version. It wasn't close. The difference isn't technique — it's time. And time is the one thing most kitchens won't give to something the guest will never see.</p>`
+      },
+      cookery: {
+        img: 'restaurant.jpg',
+        cat: 'Events', title: 'Introducing Cookery Evenings at Linda & Taste',
+        authorImg: 'chef 5.jpg',
+        author: 'Daniel Park', date: 'March 30, 2026',
+        body: `<p>Once a month, on a Monday when the restaurant is closed, we open the kitchen to eight guests for a Cookery Evening. You cook, you eat, you take the recipes home.</p><h4>How it works</h4><p>Each session has a theme — fire cooking, pastry, charcuterie, fish — and runs from 5 PM to 10 PM. Marcus and Léa lead. You'll work through three dishes from prep to plate, using the same ingredients and techniques we use for service. No experience necessary.</p><h4>What's included</h4><p>All ingredients, equipment and printed recipes. Wines matched to each dish. A family-style dinner at the kitchen table at the end of the evening eating what you've cooked. Tickets are $185 per person. The next dates are July 7, August 4 and September 1 — available via our contact page.</p>`
+      },
+      tart: {
+        img: 'burnt honey.jpg',
+        cat: 'Recipes', title: 'The story behind our burnt honey tart',
+        authorImg: 'chef 5.jpg',
+        author: 'Daniel Park', date: 'March 12, 2026',
+        body: `<p>It took eleven attempts. Versions one through four: bitter. Five through seven: flat. Eight: too sweet. Nine: too floral. Ten: almost. Eleven: done.</p><h4>The honey</h4><p>We use raw wildflower honey from a beekeeper in Greene County. The key is burning it just past the point where most pastry chefs stop — until it's deep amber and smells like caramel with the faintest edge of smoke. That edge is what makes the tart distinctive. Pull it a second early and it's just a honey tart.</p><h4>The pastry</h4><p>Buckwheat flour, cold butter and a small amount of sea salt. The nuttiness of buckwheat is the perfect counterpoint to the sweetness of the filling. It also bakes darker than standard shortcrust, which means the contrast against the pale lavender cream reads beautifully on the plate.</p><h4>The home version</h4><p>Use a good quality raw honey. Watch it like a hawk — colour is your guide, not time. Serve at room temperature, never cold. And don't skip the candied walnuts. They're half the texture of the dish.</p>`
+      }
+    };
+
+    function openModal(key) {
+      const a = articles[key]; if (!a) return;
+      document.getElementById('modal-box').innerHTML = `
+        <img class="modal-hero-img" src="${a.img}" alt="${a.title}" />
+        <div class="modal-body">
+          <div class="modal-cat">${a.cat}</div>
+          <h2 class="modal-title">${a.title}</h2>
+          <div class="modal-meta">
+            <img src="${a.authorImg}" alt="${a.author}" />
+            <div><div class="modal-meta-name">${a.author}</div><div class="modal-meta-date">${a.date}</div></div>
+          </div>
+          <div class="modal-content">${a.body}</div>
+        </div>`;
+      document.getElementById('modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); document.body.style.overflow = ''; }
+    function handleOverlayClick(e) { if (e.target === document.getElementById('modal-overlay')) closeModal(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

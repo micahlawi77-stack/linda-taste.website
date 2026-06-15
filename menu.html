@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — Ember & Thyme</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --charcoal: #1C1C1A;
+      --cream: #F5ECD7;
+      --amber: #C8622A;
+      --sage: #7A9E7E;
+      --ivory: #FAF7F0;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ivory);
+      color: var(--charcoal);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 4rem;
+      background: rgba(28,28,26,0.97);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      color: var(--ivory);
+      text-decoration: none;
+      letter-spacing: 0.03em;
+    }
+    .nav-logo span { color: var(--amber); }
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--amber); }
+    .nav-reserve {
+      background: var(--amber);
+      color: var(--ivory) !important;
+      padding: 0.55rem 1.4rem;
+      border-radius: 2px;
+      opacity: 1 !important;
+    }
+    .nav-reserve:hover { background: #a84e1e !important; }
+
+    /* ── PAGE HERO ── */
+    .page-hero {
+      position: relative;
+      height: 55vh;
+      min-height: 380px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(28,28,26,0.9) 0%, rgba(28,28,26,0.15) 60%),
+        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80') center/cover no-repeat;
+    }
+    .page-hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 4rem 4rem;
+    }
+    .page-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.8rem;
+    }
+    .page-title {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 6vw, 4.2rem);
+      color: var(--ivory);
+      line-height: 1.1;
+    }
+    .page-title em { font-style: italic; color: var(--cream); }
+
+    /* ── MENU NOTE ── */
+    .menu-note {
+      background: var(--charcoal);
+      text-align: center;
+      padding: 1.6rem 4rem;
+      font-size: 0.82rem;
+      color: rgba(245,236,215,0.6);
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(245,236,215,0.07);
+    }
+    .menu-note strong { color: var(--amber); font-weight: 500; }
+
+    /* ── TAB NAV ── */
+    .tab-nav {
+      position: sticky;
+      top: 72px;
+      z-index: 90;
+      background: var(--ivory);
+      border-bottom: 1px solid rgba(28,28,26,0.1);
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      padding: 0 4rem;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 1.1rem 2rem;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #888;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tab-btn:hover { color: var(--charcoal); }
+    .tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+    /* ── MENU BODY ── */
+    .menu-body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 4rem 6rem;
+    }
+
+    .menu-section { display: none; }
+    .menu-section.active { display: block; }
+
+    .menu-section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid rgba(28,28,26,0.1);
+    }
+    .section-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      color: var(--charcoal);
+    }
+    .section-title em { font-style: italic; color: var(--amber); }
+    .section-note {
+      font-size: 0.82rem;
+      color: #8a8a82;
+      text-align: right;
+      max-width: 220px;
+      line-height: 1.55;
+    }
+
+    /* ── MENU ITEMS ── */
+    .menu-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .menu-item {
+      display: flex;
+      gap: 1.4rem;
+      padding: 1.8rem 1.5rem;
+      border-bottom: 1px solid rgba(28,28,26,0.07);
+      transition: background 0.2s;
+      align-items: flex-start;
+    }
+    .menu-item:hover { background: rgba(200,98,42,0.03); }
+    .menu-item:nth-child(odd) { border-right: 1px solid rgba(28,28,26,0.07); }
+    .menu-item-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .menu-item-body { flex: 1; }
+    .menu-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.3rem;
+      gap: 1rem;
+    }
+    .menu-item-name {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      color: var(--charcoal);
+    }
+    .menu-item-price {
+      font-family: var(--serif);
+      font-size: 1rem;
+      color: var(--amber);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .menu-item-desc {
+      font-size: 0.83rem;
+      color: #6a6a64;
+      line-height: 1.65;
+      margin-bottom: 0.55rem;
+    }
+    .menu-item-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 1px;
+      font-weight: 500;
+    }
+    .tag-v { background: rgba(122,158,126,0.15); color: var(--sage); }
+    .tag-gf { background: rgba(200,98,42,0.1); color: var(--amber); }
+    .tag-sig { background: rgba(28,28,26,0.08); color: var(--charcoal); }
+    .tag-new { background: rgba(200,98,42,0.85); color: var(--ivory); }
+
+    /* ── DRINKS ── */
+    .drinks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+    }
+    .drinks-col h3 {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      color: var(--charcoal);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(28,28,26,0.1);
+    }
+    .drink-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.7rem 0;
+      border-bottom: 1px dashed rgba(28,28,26,0.08);
+      gap: 1rem;
+    }
+    .drink-item:last-child { border-bottom: none; }
+    .drink-name { font-size: 0.88rem; color: var(--charcoal); }
+    .drink-detail { font-size: 0.75rem; color: #8a8a82; margin-top: 0.1rem; }
+    .drink-price { font-family: var(--serif); font-size: 0.9rem; color: var(--amber); white-space: nowrap; flex-shrink: 0; }
+
+    /* ── TASTING MENU ── */
+    .tasting-wrap {
+      background: var(--charcoal);
+      border-radius: 2px;
+      padding: 3.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .tasting-intro .section-title { color: var(--ivory); margin-bottom: 1rem; }
+    .tasting-intro p { color: rgba(245,236,215,0.65); font-size: 0.9rem; line-height: 1.8; margin-bottom: 1.2rem; }
+    .tasting-price {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(245,236,215,0.1);
+    }
+    .tasting-price .label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.3rem; }
+    .tasting-price .amount { font-family: var(--serif); font-size: 2rem; color: var(--ivory); }
+    .tasting-price .amount small { font-size: 0.85rem; color: rgba(245,236,215,0.5); margin-left: 0.4rem; }
+    .tasting-courses { list-style: none; }
+    .tasting-course {
+      display: flex;
+      gap: 1.2rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(245,236,215,0.07);
+    }
+    .tasting-course:last-child { border-bottom: none; }
+    .course-num {
+      font-family: var(--serif);
+      font-size: 0.75rem;
+      color: var(--amber);
+      width: 1.6rem;
+      flex-shrink: 0;
+      padding-top: 0.15rem;
+    }
+    .course-name { font-family: var(--serif); font-size: 1rem; color: var(--cream); margin-bottom: 0.25rem; }
+    .course-desc { font-size: 0.8rem; color: rgba(245,236,215,0.5); line-height: 1.55; }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--amber);
+      color: var(--ivory);
+      padding: 0.85rem 2.2rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.2s;
+      margin-top: 1.5rem;
+    }
+    .btn-primary:hover { background: #a84e1e; transform: translateY(-2px); }
+    .btn-ghost-light {
+      display: inline-block;
+      background: transparent;
+      color: var(--cream);
+      padding: 0.85rem 2.2rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1.5px solid rgba(245,236,215,0.35);
+      border-radius: 2px;
+      transition: border-color 0.2s;
+      margin-top: 1.5rem;
+      margin-left: 0.8rem;
+    }
+    .btn-ghost-light:hover { border-color: var(--cream); }
+
+    /* ── ALLERGEN NOTE ── */
+    .allergen-note {
+      margin-top: 3.5rem;
+      padding: 1.5rem 2rem;
+      background: rgba(28,28,26,0.04);
+      border-left: 3px solid var(--sage);
+      font-size: 0.8rem;
+      color: #6a6a64;
+      line-height: 1.7;
+    }
+    .allergen-note strong { color: var(--charcoal); }
+
+    /* ── RESERVE STRIP ── */
+    .reserve-strip {
+      background: var(--cream);
+      text-align: center;
+      padding: 4rem 4rem;
+    }
+    .reserve-strip p {
+      font-family: var(--serif);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--charcoal);
+      margin-bottom: 1.5rem;
+    }
+    .reserve-strip p em { font-style: italic; color: var(--amber); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #111110;
+      color: rgba(245,236,215,0.5);
+      text-align: center;
+      padding: 2.5rem 4rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+
+    /* ── FADE IN ── */
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .menu-items { grid-template-columns: 1fr; }
+      .menu-item:nth-child(odd) { border-right: none; }
+      .drinks-grid { grid-template-columns: 1fr; }
+      .tasting-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .page-hero-content { padding: 0 1.5rem 3rem; }
+      .tab-nav { padding: 0; overflow-x: auto; justify-content: flex-start; }
+      .tab-btn { padding: 1rem 1.3rem; font-size: 0.72rem; white-space: nowrap; }
+      .menu-body { padding: 3rem 1.5rem; }
+      .menu-section-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .section-note { text-align: left; max-width: 100%; }
+      .tasting-wrap { padding: 2rem 1.5rem; }
+      .reserve-strip { padding: 3rem 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">Linda <span>&</span> Taste</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="menu.html" class="active">Menu</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="testimonials.html">Reviews</a></li>
+      <li><a href="contact.html" class="nav-reserve">Reserve</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-content">
+      <p class="page-eyebrow">Seasonal · Local · Wood-Fired</p>
+      <h1 class="page-title">The <em>menu</em></h1>
+    </div>
+  </div>
+
+  <!-- MENU NOTE -->
+  <div class="menu-note">
+    <strong>Summer 2026 Menu</strong> — All dishes change seasonally. Ingredients sourced from Hudson Valley farm partners within 150 miles.
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="starters">Starters</button>
+    <button class="tab-btn" data-tab="mains">Mains</button>
+    <button class="tab-btn" data-tab="desserts">Desserts</button>
+    <button class="tab-btn" data-tab="drinks">Drinks</button>
+    <button class="tab-btn" data-tab="tasting">Tasting Menu</button>
+  </div>
+
+  <!-- MENU BODY -->
+  <div class="menu-body">
+
+    <!-- STARTERS -->
+    <div class="menu-section active fade-in" id="tab-starters">
+      <div class="menu-section-header">
+        <div>
+          <p class="section-eyebrow">To Begin</p>
+          <h2 class="section-title">Starters &amp; <em>Small Plates</em></h2>
+        </div>
+        <p class="section-note">Kick off your dining experience with these delicious selection of Nigerian Appetizers, expertly prepared to awake your taste buds and leave you craving more.</p>
+      </div>
+      <div class="menu-items">
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Suya.jpg" alt="Suya" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Suya</span>
+              <span class="menu-item-price">#7,000</span>
+            </div>
+            <p class="menu-item-desc">Spicy grilled meat skewers seasoned with a blend of Nigerian spices.</p>
+            <div class="menu-item-tags"><span class="tag tag-gf">Gluten-Free</span><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Peppered gizard.jpg" alt="Peppered Gizard" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Peppered Gizard</span>
+              <span class="menu-item-price">#12,000</span>
+            </div>
+            <p class="menu-item-desc">Tender pieces of meat marinated in a blend of Nigerian spices and grilled to perfection.</p>
+            <div class="menu-item-tags"><span class="tag tag-gf">Gluten-Free</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Asun.jpg" alt="Asun" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Asun</span>
+              <span class="menu-item-price">#15,000</span>
+            </div>
+            <p class="menu-item-desc">A traditional Nigerian dish made with beans, plantains, and a blend of aromatic spices.</p>
+            <div class="menu-item-tags"><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="MOI MOI Bites.jpg" alt="MOI MOI Bites" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">MOI MOI Bites</span>
+              <span class="menu-item-price">#18,000</span>
+            </div>
+            <p class="menu-item-desc">Mini portion of steamed beans with a blend of Nigerian spices.</p>
+            <div class="menu-item-tags"><span class="tag tag-gf">Gluten-Free</span><span class="tag tag-new">New</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="puff puff.jpg" alt="Puff Puff" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Puff Puff</span>
+              <span class="menu-item-price">#12,000</span>
+            </div>
+            <p class="menu-item-desc">Light and fluffy deep-fried dough bites, served with a side of your choice.</p>
+            <div class="menu-item-tags"><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Yam fries.jpg" alt="Yam Fries" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Yam Fries</span>
+              <span class="menu-item-price">#10,000</span>
+            </div>
+            <p class="menu-item-desc">Crispy fried yam sticks served with a flavoured peppered dipping sauce.</p>
+            <div class="menu-item-tags"></span><span class="tag tag-new">New</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="allergen-note">
+        <strong>Allergens:</strong> Please inform your server of any dietary requirements or allergies. Our kitchen handles nuts, gluten, dairy, shellfish and eggs. Dishes marked <strong>GF</strong> are prepared gluten-free but our kitchen is not a gluten-free environment.
+      </div>
+    </div>
+
+    <!-- MAINS -->
+    <div class="menu-section fade-in" id="tab-mains">
+      <div class="menu-section-header">
+        <div>
+          <p class="section-eyebrow">The Heart of the Meal</p>
+          <h2 class="section-title">Main <em>Courses</em></h2>
+        </div>
+        <p class="section-note">All proteins cooked over our open hearth unless noted.</p>
+      </div>
+      <div class="menu-items">
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Roasted lamb.jpg" alt="Rack of Lamb" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Slow-Roasted Rack of Lamb</span>
+              <span class="menu-item-price">#7500</span>
+            </div>
+            <p class="menu-item-desc">Herb crust, smoked aubergine purée, pomegranate jus and rosemary oil. Serves two to share.</p>
+            <div class="menu-item-tags"><span class="tag tag-gf">Gluten-Free</span><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="duck breast.jpg" alt="Duck Breast" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Fire-Roasted Duck Breast</span>
+              <span class="menu-item-price">#12000</span>
+            </div>
+            <p class="menu-item-desc">Aged Hudson Valley duck, cherry gastrique, celeriac purée, wilted watercress.</p>
+            <div class="menu-item-tags"><span class="tag tag-gf">Gluten-Free</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Fire roasted.jpg" alt="Sea Bass" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Pan-Roasted Sea Bass</span>
+              <span class="menu-item-price">#5000</span>
+            </div>
+            <p class="menu-item-desc">Crispy-skin bass, saffron bouillabaisse broth, fennel confit, charred leek and rouille toast.</p>
+            <div class="menu-item-tags"><span class="tag tag-sig">Signature</span><span class="tag tag-new">New</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Wagyu.jpg" alt="Wagyu Strip" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Wagyu Strip Steak</span>
+              <span class="menu-item-price">#6000</span>
+            </div>
+            <p class="menu-item-desc">10oz American Wagyu, bone-marrow butter, crispy shallots, hand-cut frites and béarnaise.</p>
+            <div class="menu-item-tags"><span class="tag tag-gf">Gluten-Free</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="butternut squash.jpg" alt="Squash Risotto" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Butternut Squash Risotto</span>
+              <span class="menu-item-price">#5000</span>
+            </div>
+            <p class="menu-item-desc">Arborio rice, roasted squash, crispy sage, toasted pepitas, aged pecorino and white truffle oil.</p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span><span class="tag tag-gf">Gluten-Free</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Braised pork.jpg" alt="Pork Belly" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Braised Berkshire Pork Belly</span>
+              <span class="menu-item-price">#8500</span>
+            </div>
+            <p class="menu-item-desc">12-hour braised belly, apple & calvados sauce, pickled red cabbage, black pudding croquette.</p>
+            <div class="menu-item-tags"><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="allergen-note">
+        <strong>Allergens:</strong> Please inform your server of any dietary requirements or allergies. Our kitchen handles nuts, gluten, dairy, shellfish and eggs.
+      </div>
+    </div>
+
+    <!-- DESSERTS -->
+    <div class="menu-section fade-in" id="tab-desserts">
+      <div class="menu-section-header">
+        <div>
+          <p class="section-eyebrow">Sweet Endings</p>
+          <h2 class="section-title">Desserts &amp; <em>Petit Fours</em></h2>
+        </div>
+        <p class="section-note">Pastry by Emmanuel. All made in-house daily.</p>
+      </div>
+      <div class="menu-items">
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Burnt Honey.jpg" alt="Honey Tart" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Burnt Honey Tart</span>
+              <span class="menu-item-price">#20000</span>
+            </div>
+            <p class="menu-item-desc">Buckwheat pastry, lavender cream, candied walnuts and wildflower honey drizzle.</p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Valrhona chocolate.jpg" alt="Chocolate Fondant" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Valrhona Chocolate Fondant</span>
+              <span class="menu-item-price">#18000</span>
+            </div>
+            <p class="menu-item-desc">Warm dark chocolate centre, salted caramel core, vanilla bean ice cream and cocoa tuile.</p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span><span class="tag tag-sig">Signature</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Vanilla.jpg" alt="Panna Cotta" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Vanilla Panna Cotta</span>
+              <span class="menu-item-price">#15000</span>
+            </div>
+            <p class="menu-item-desc">Madagascar vanilla, summer berry coulis, compressed strawberries and basil sugar.</p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span><span class="tag tag-gf">Gluten-Free</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Artisan cheese.jpg" alt="Cheese Board" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Artisan Cheese Selection</span>
+              <span class="menu-item-price">#25000</span>
+            </div>
+            <p class="menu-item-desc">Three seasonal cheeses, quince paste, honeycomb, candied pecans and house crackers.</p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="House ice cream.jpg" alt="Ice Cream" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">House Ice Cream Trio</span>
+              <span class="menu-item-price">#13000</span>
+            </div>
+            <p class="menu-item-desc">Three scoops of rotating house-made ice cream. Ask your server for today's flavours.</p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span><span class="tag tag-gf">Gluten-Free</span></div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <img class="menu-item-img" src="Grand Marnier.jpg" alt="Soufflé" />
+          <div class="menu-item-body">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Grand Marnier Soufflé</span>
+              <span class="menu-item-price">#20000</span>
+            </div>
+            <p class="menu-item-desc">Classic French soufflé, crème anglaise, orange zest sugar. Please allow 20 minutes. <em>Order with mains.</em></p>
+            <div class="menu-item-tags"><span class="tag tag-v">Vegetarian</span><span class="tag tag-new">New</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DRINKS -->
+    <div class="menu-section fade-in" id="tab-drinks">
+      <div class="menu-section-header">
+        <div>
+          <p class="section-eyebrow">Curated by Daniel Park</p>
+          <h2 class="section-title">Drinks &amp; <em>Wine</em></h2>
+        </div>
+        <p class="section-note">Full cellar list available on request.</p>
+      </div>
+      <div class="drinks-grid">
+        <div class="drinks-col">
+          <h3>Cocktails</h3>
+          <div class="drink-item">
+            <div><div class="drink-name">The Hearthside</div><div class="drink-detail">Bourbon, smoked honey, lemon, thyme</div></div>
+            <div class="drink-price">#19000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Ember Sour</div><div class="drink-detail">Mezcal, blood orange, egg white, chilli</div></div>
+            <div class="drink-price">#18000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Garden Spritz</div><div class="drink-detail">Elderflower, cucumber, prosecco, mint</div></div>
+            <div class="drink-price">#15000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Amber Negroni</div><div class="drink-detail">Campari, sweet vermouth, aged rum</div></div>
+            <div class="drink-price">#16000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Virgin Thyme Cooler</div><div class="drink-detail">Thyme syrup, lemon, ginger beer</div></div>
+            <div class="drink-price">#10000</div>
+          </div>
+        </div>
+
+        <div class="drinks-col">
+          <h3>Wine by the Glass</h3>
+          <div class="drink-item">
+            <div><div class="drink-name">Chablis 1er Cru</div><div class="drink-detail">Burgundy, France · Crisp, mineral</div></div>
+            <div class="drink-price">#22000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Sancerre Blanc</div><div class="drink-detail">Loire Valley · Citrus, grassy</div></div>
+            <div class="drink-price">#20000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Barolo DOCG</div><div class="drink-detail">Piedmont, Italy · Full-bodied, tannic</div></div>
+            <div class="drink-price">#25000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Pinot Noir, Willamette</div><div class="drink-detail">Oregon · Cherry, earthy, elegant</div></div>
+            <div class="drink-price">#18000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Champagne, Billecart</div><div class="drink-detail">Blanc de Blancs · Toasty, fine bubbles</div></div>
+            <div class="drink-price">#25000</div>
+          </div>
+        </div>
+
+        <div class="drinks-col">
+          <h3>Digestifs & Softs</h3>
+          <div class="drink-item">
+            <div><div class="drink-name">Armagnac, Castarède</div><div class="drink-detail">10 Year · Rich, dried fruit</div></div>
+            <div class="drink-price">#22000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Amaro Montenegro</div><div class="drink-detail">Herbal liqueur, Italy</div></div>
+            <div class="drink-price">#12000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Espresso Martini</div><div class="drink-detail">Cold brew, vodka, Kahlúa</div></div>
+            <div class="drink-price">#12000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">Sparkling Water</div><div class="drink-detail">San Pellegrino 750ml</div></div>
+            <div class="drink-price">#15000</div>
+          </div>
+          <div class="drink-item">
+            <div><div class="drink-name">House Lemonade</div><div class="drink-detail">Pressed lemon, thyme, soda</div></div>
+            <div class="drink-price">#5000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASTING MENU -->
+    <div class="menu-section fade-in" id="tab-tasting">
+      <div class="menu-section-header">
+        <div>
+          <p class="section-eyebrow">The Full Experience</p>
+          <h2 class="section-title">Tasting <em>Menu</em></h2>
+        </div>
+        <p class="section-note">Available Tue–Sat evenings. Full table participation required.</p>
+      </div>
+      <div class="tasting-wrap">
+        <div class="tasting-intro">
+          <h3 class="section-title" style="color:var(--ivory); font-size:1.6rem;">Seven courses.<br><em>One evening.</em></h3>
+          <p>The tasting menu is Marcus's most personal expression of the season — a journey through the farm partnerships, techniques and flavours that define Ember & Thyme right now.</p>
+          <p>Wine pairing curated by Daniel Park is available to complement each course, drawing on both old-world classics and natural wine discoveries.</p>
+          <div class="tasting-price">
+            <div class="label">Per Person</div>
+            <div class="amount">#100000<small>+ optional wine pairing #70</small></div>
+          </div>
+          <a href="contact.html" class="btn-primary">Reserve for Tasting Menu</a>
+          <a href="contact.html" class="btn-ghost-light">Private Events</a>
+        </div>
+        <ul class="tasting-courses">
+          <li class="tasting-course">
+            <span class="course-num">01</span>
+            <div><div class="course-name">Amuse-Bouche</div><div class="course-desc">A one-bite welcome from the kitchen — changes nightly.</div></div>
+          </li>
+          <li class="tasting-course">
+            <span class="course-num">02</span>
+            <div><div class="course-name">Seared Diver Scallop</div><div class="course-desc">Cauliflower velouté, crispy capers, lemon gel.</div></div>
+          </li>
+          <li class="tasting-course">
+            <span class="course-num">03</span>
+            <div><div class="course-name">Foie Gras Torchon</div><div class="course-desc">Brioche toast, sauternes jelly, pickled fig and hazelnuts.</div></div>
+          </li>
+          <li class="tasting-course">
+            <span class="course-num">04</span>
+            <div><div class="course-name">Wild Mushroom Consommé</div><div class="course-desc">Truffle oil, chervil, hand-rolled pasta ribbon.</div></div>
+          </li>
+          <li class="tasting-course">
+            <span class="course-num">05</span>
+            <div><div class="course-name">Fire-Roasted Duck Breast</div><div class="course-desc">Cherry gastrique, celeriac, wilted watercress.</div></div>
+          </li>
+          <li class="tasting-course">
+            <span class="course-num">06</span>
+            <div><div class="course-name">Artisan Cheese</div><div class="course-desc">Two seasonal cheeses, honeycomb and walnut bread.</div></div>
+          </li>
+          <li class="tasting-course">
+            <span class="course-num">07</span>
+            <div><div class="course-name">Burnt Honey Tart</div><div class="course-desc">Lavender cream, candied walnuts, wildflower honey.</div></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /menu-body -->
+
+  <!-- RESERVE STRIP -->
+  <div class="reserve-strip fade-in">
+    <p>Ready to experience it <em>in person?</em></p>
+    <a href="contact.html" class="btn-primary">Make a Reservation</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Linda & tastes Jalingo, Nigeria <a href="tel:8035651902">(234) 803 565 1902</a> · <a href="mailto:lindajames5546@gmail.com">lindajames5546@gmail.com</a></p>
+  </footer>
+
+  <script>
+    // Tab switching
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.menu-section');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById('tab-' + btn.dataset.tab);
+        target.classList.add('active');
+        setTimeout(() => target.classList.add('visible'), 10);
+      });
+    });
+
+    // Fade-in observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

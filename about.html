@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — Linda & Taste</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --charcoal: #1C1C1A;
+      --cream: #F5ECD7;
+      --amber: #C8622A;
+      --sage: #7A9E7E;
+      --ivory: #FAF7F0;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ivory);
+      color: var(--charcoal);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 4rem;
+      background: rgba(28,28,26,0.96);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      color: var(--ivory);
+      text-decoration: none;
+      letter-spacing: 0.03em;
+    }
+    .nav-logo span { color: var(--amber); }
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--amber); }
+    .nav-reserve {
+      background: var(--amber);
+      color: var(--ivory) !important;
+      padding: 0.55rem 1.4rem;
+      border-radius: 2px;
+      opacity: 1 !important;
+    }
+    .nav-reserve:hover { background: #a84e1e !important; }
+
+    /* ── PAGE HERO ── */
+    .page-hero {
+      position: relative;
+      height: 62vh;
+      min-height: 420px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(28,28,26,0.85) 0%, rgba(28,28,26,0.2) 60%),
+        url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80') center/cover no-repeat;
+    }
+    .page-hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 4rem 4.5rem;
+    }
+    .page-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.8rem;
+    }
+    .page-title {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      color: var(--ivory);
+      line-height: 1.08;
+    }
+    .page-title em { font-style: italic; color: var(--cream); }
+
+    /* ── SHARED ── */
+    .section-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+      line-height: 1.15;
+      color: var(--charcoal);
+      margin-bottom: 1.2rem;
+    }
+    .section-title em { font-style: italic; color: var(--amber); }
+    .btn-primary {
+      display: inline-block;
+      background: var(--amber);
+      color: var(--ivory);
+      padding: 0.85rem 2.2rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { background: #a84e1e; transform: translateY(-2px); }
+
+    /* ── ORIGIN STORY ── */
+    .origin {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 7rem 4rem;
+    }
+    .origin-text p {
+      color: #4a4a46;
+      font-size: 1rem;
+      line-height: 1.85;
+      margin-bottom: 1.3rem;
+    }
+    .origin-img-wrap {
+      position: relative;
+    }
+    .origin-img-wrap img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+    .origin-pull {
+      position: absolute;
+      bottom: -2rem;
+      right: -2rem;
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 2rem 1.8rem;
+      width: 200px;
+      border-left: 3px solid var(--amber);
+    }
+    .origin-pull blockquote {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.6;
+    }
+    .origin-pull cite {
+      display: block;
+      margin-top: 0.8rem;
+      font-style: normal;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    /* ── VALUES ── */
+    .values-section {
+      background: var(--charcoal);
+      padding: 6rem 4rem;
+      text-align: center;
+    }
+    .values-section .section-eyebrow { color: var(--amber); }
+    .values-section .section-title { color: var(--ivory); }
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(245,236,215,0.08);
+      max-width: 1000px;
+      margin: 3.5rem auto 0;
+      border: 1px solid rgba(245,236,215,0.08);
+    }
+    .value-item {
+      background: var(--charcoal);
+      padding: 3rem 2.5rem;
+      text-align: left;
+      transition: background 0.3s;
+    }
+    .value-item:hover { background: #242422; }
+    .value-num {
+      font-family: var(--serif);
+      font-size: 3rem;
+      color: rgba(200,98,42,0.25);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .value-name {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      color: var(--cream);
+      margin-bottom: 0.7rem;
+    }
+    .value-desc {
+      font-size: 0.88rem;
+      color: rgba(245,236,215,0.55);
+      line-height: 1.75;
+    }
+
+    /* ── TEAM ── */
+    .team-section {
+      background: var(--cream);
+      padding: 6rem 4rem;
+      text-align: center;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 3.5rem auto 0;
+    }
+    .team-card {
+      background: var(--ivory);
+      border-radius: 2px;
+      overflow: hidden;
+      text-align: left;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .team-card:hover { transform: translateY(-5px); box-shadow: 0 14px 36px rgba(28,28,26,0.1); }
+    .team-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      filter: grayscale(20%);
+      transition: filter 0.3s;
+    }
+    .team-card:hover img { filter: grayscale(0%); }
+    .team-info { padding: 1.5rem; }
+    .team-role {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.3rem;
+    }
+    .team-name {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      color: var(--charcoal);
+      margin-bottom: 0.6rem;
+    }
+    .team-bio {
+      font-size: 0.85rem;
+      color: #6a6a64;
+      line-height: 1.65;
+    }
+
+    /* ── MILESTONES ── */
+    .milestones {
+      background: var(--ivory);
+      padding: 6rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .milestones-header { text-align: center; margin-bottom: 4rem; }
+    .timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.55rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--amber), rgba(200,98,42,0.1));
+    }
+    .milestone {
+      position: relative;
+      padding-bottom: 2.8rem;
+    }
+    .milestone:last-child { padding-bottom: 0; }
+    .milestone::before {
+      content: '';
+      position: absolute;
+      left: -2.5rem;
+      top: 0.4rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--ivory);
+      box-shadow: 0 0 0 2px var(--amber);
+    }
+    .milestone-year {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.3rem;
+    }
+    .milestone-event {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      color: var(--charcoal);
+      margin-bottom: 0.4rem;
+    }
+    .milestone-detail {
+      font-size: 0.88rem;
+      color: #6a6a64;
+      line-height: 1.65;
+      max-width: 580px;
+    }
+
+    /* ── CTA ── */
+    .about-cta {
+      background: var(--charcoal);
+      text-align: center;
+      padding: 5.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(200,98,42,0.15) 0%, transparent 65%);
+    }
+    .about-cta .section-eyebrow { color: var(--amber); }
+    .about-cta .section-title { color: var(--ivory); margin-bottom: 1rem; }
+    .about-cta p {
+      color: rgba(245,236,215,0.65);
+      max-width: 460px;
+      margin: 0 auto 2.2rem;
+      line-height: 1.7;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #111110;
+      color: rgba(245,236,215,0.5);
+      text-align: center;
+      padding: 2.5rem 4rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+
+    /* ── FADE IN ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .page-hero-content { padding: 0 1.5rem 3rem; }
+      .origin { grid-template-columns: 1fr; gap: 2.5rem; padding: 4rem 1.5rem; }
+      .origin-pull { position: static; width: 100%; margin-top: 1.5rem; right: auto; bottom: auto; }
+      .values-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .milestones { padding: 4rem 1.5rem; }
+      .values-section, .team-section, .about-cta { padding: 4rem 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">Linda <span>&</span> Taste</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="testimonials.html">Reviews</a></li>
+      <li><a href="contact.html" class="nav-reserve">Reserve</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-content">
+      <p class="page-eyebrow">Our Story</p>
+      <h1 class="page-title">Born from a love<br>of <em>honest food</em></h1>
+    </div>
+  </div>
+
+  <!-- ORIGIN STORY -->
+  <div class="origin fade-in">
+    <div class="origin-text">
+      <p class="section-eyebrow">How It Began</p>
+      <h2 class="section-title">A single hearth,<br><em>a lifelong dream</em></h2>
+      <p>Linda & Taste was born in 2020 when chef Linda James returned from three years cooking in New York, Abuja, and Copenhagen — carrying a notebook full of ideas and an obsession with wood fire.</p>
+      <p>She found a derelict carriage house on Hearth Lane, converted it over six months with a small crew, and opened with a menu of eight dishes, each tied to what the Hudson Valley farms were producing that week.</p>
+      <p>The first reservation was booked the day the sign went up. The waiting list began the day they opened. What hasn't changed since is the commitment: every ingredient sourced within 150 miles, every technique in service of flavour.</p>
+      <a href="contact.html" class="btn-primary" style="margin-top:0.5rem">Reserve Your Table</a>
+    </div>
+    <div class="origin-img-wrap">
+      <img src="chef 2.jpg" alt="Chef Linda at the hearth" />
+      <div class="origin-pull">
+        <blockquote>"The fire doesn't lie. Neither does the food."</blockquote>
+        <cite>— Linda James, Founder</cite>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALUES -->
+  <section class="values-section fade-in">
+    <p class="section-eyebrow">What We Stand For</p>
+    <h2 class="section-title" style="color:var(--ivory)">Three things we'll <em>never compromise</em></h2>
+    <div class="values-grid">
+      <div class="value-item">
+        <div class="value-num">I</div>
+        <div class="value-name">Provenance</div>
+        <div class="value-desc">Every ingredient is traceable to its source. We list our farm and supplier partners on the back of every seasonal menu — because where food comes from matters.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-num">II</div>
+        <div class="value-name">Craft</div>
+        <div class="value-desc">We don't shortcut technique. Stocks simmer for 18 hours. Bread is proofed overnight. Sauces are built from scratch every morning. Good cooking takes time.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-num">III</div>
+        <div class="value-name">Warmth</div>
+        <div class="value-desc">Fine dining shouldn't mean cold service. Every guest is welcomed like a regular, every team member is trained to read a room — not just a menu order.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="team-section fade-in">
+    <p class="section-eyebrow">The People Behind the Plates</p>
+    <h2 class="section-title">Meet our <em>team</em></h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <img src="chef 3.jpg" alt="Chef Linda James" />
+        <div class="team-info">
+          <div class="team-role">Founder & Head Chef</div>
+          <div class="team-name">Linda James</div>
+          <div class="team-bio">Trained in Abuja and New York, Linda returned to New York with one goal: wood-fired cooking grounded in local produce and classical technique.</div>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="chef 4.jpg" alt="Sous Chef Léa Moreau" />
+        <div class="team-info">
+          <div class="team-role">Nigerian Chef</div>
+          <div class="team-name">Emmanuel Raymond</div>
+          <div class="team-bio">A Nigerian native and Cambridge graduate, Emmanuel leads the cold kitchen and is the creative force behind our ever-changing dessert menu.</div>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="chef 5.jpg" alt="Sommelier Daniel Park" />
+        <div class="team-info">
+          <div class="team-role">Head Sommelier</div>
+          <div class="team-name">Daniel Park</div>
+          <div class="team-bio">WSET Diploma holder with a passion for natural wines. Daniel curates a 200-label cellar that pairs effortlessly with every plate on the menu.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MILESTONES -->
+  <div class="milestones fade-in">
+    <div class="milestones-header">
+      <p class="section-eyebrow">Our Journey</p>
+      <h2 class="section-title">Seven years,<br><em>one kitchen</em></h2>
+    </div>
+    <div class="timeline">
+      <div class="milestone">
+        <div class="milestone-year">2020</div>
+        <div class="milestone-event">Linda & Taste Opens</div>
+        <div class="milestone-detail">42 covers, eight dishes, one hearth. Fully booked within the first week of opening on word of mouth alone.</div>
+      </div>
+      <div class="milestone">
+        <div class="milestone-year">2021</div>
+        <div class="milestone-event">New York Times 3-Star Review</div>
+        <div class="milestone-detail">Pete Wells called it "the most quietly confident debut restaurant in recent New York memory." Reservations opened two months in advance.</div>
+      </div>
+      <div class="milestone">
+        <div class="milestone-year">2023</div>
+        <div class="milestone-event">Garden & Private Dining Room</div>
+        <div class="milestone-detail">We expanded into the rear courtyard and added a private dining room for up to 18 guests, now our most booked space for celebrations.</div>
+      </div>
+      <div class="milestone">
+        <div class="milestone-year">2023</div>
+        <div class="milestone-event">Michelin Recommended</div>
+        <div class="milestone-detail">Listed in the Michelin Guide New York with a recommended status — recognition that belongs as much to our farmers as our kitchen team.</div>
+      </div>
+      <div class="milestone">
+        <div class="milestone-year">2025</div>
+        <div class="milestone-event">Linda & Taste Cookery Evenings</div>
+        <div class="milestone-detail">We launched monthly hands-on cooking sessions led by Linda and Léa, inviting guests behind the pass to learn the craft of fire cooking.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="about-cta fade-in">
+    <p class="section-eyebrow">Come As You Are</p>
+    <h2 class="section-title">The table is<br><em>always set</em></h2>
+    <p>Whether it's a Tuesday dinner for two or a milestone celebration, we'd love to welcome you. Reach us by phone or book online.</p>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Linda & Taste · 142 Hearth Lane, New York · <a href="tel:8035651902">(234) 803-565-1902</a> · <a href="mailto:lindajames5546@gmail.com">lindajames5546@gmail.com</a></p>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

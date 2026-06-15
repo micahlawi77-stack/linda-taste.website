@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviews & Testimonials — Ember & Thyme</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --charcoal:#1C1C1A;
+  --cream:#F5ECD7;
+  --amber:#C8622A;
+  --sage:#7A9E7E;
+  --ivory:#FAF7F0;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ivory);
+  color:var(--charcoal);
+}
+
+/* NAV */
+nav{
+  position:fixed;
+  top:0;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:1rem 2rem;
+  background:#1C1C1A;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 10px;
+}
+
+.nav-reserve{
+  background:var(--amber);
+  padding:6px 12px;
+}
+
+/* HERO */
+.page-hero{
+  height:60vh;
+  background:url('https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=1600&q=80') center/cover;
+  display:flex;
+  align-items:flex-end;
+  color:white;
+}
+
+.page-hero-content{
+  padding:40px;
+}
+
+.page-title{
+  font-size:3rem;
+  font-family:'Playfair Display',serif;
+}
+
+/* SCORE */
+.score-strip{
+  display:flex;
+  background:#1C1C1A;
+  color:white;
+  text-align:center;
+}
+
+.score-item{
+  flex:1;
+  padding:20px;
+}
+
+/* PRESS */
+.press-section{
+  padding:50px;
+  text-align:center;
+}
+
+.press-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.press-card{
+  background:white;
+  padding:20px;
+  border:1px solid #ddd;
+}
+
+/* REVIEWS */
+.reviews-section{
+  padding:50px;
+}
+
+.review-card{
+  border:1px solid #ddd;
+  padding:20px;
+  margin-bottom:15px;
+  background:white;
+}
+
+/* CTA */
+.cta-section{
+  text-align:center;
+  padding:50px;
+}
+
+.btn-primary{
+  background:var(--amber);
+  color:white;
+  padding:10px 20px;
+  text-decoration:none;
+}
+
+/* FOOTER */
+footer{
+  background:#111;
+  color:#aaa;
+  text-align:center;
+  padding:20px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .press-grid{
+    grid-template-columns:1fr;
+  }
+
+  .score-strip{
+    flex-direction:column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html">Linda & Tastes</a>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="menu.html">Menu</a>
+    <a href="blog.html">Blog</a>
+    <a href="testimonials.html">Reviews</a>
+    <a href="contact.html" class="nav-reserve">Reserve</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="page-hero-content">
+    <h1 class="page-title">Words that mean everything</h1>
+    <p>From first-time visitors to loyal guests.</p>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div class="score-strip">
+  <div class="score-item">
+    <h2>4.9</h2>
+    <p>Google Reviews</p>
+  </div>
+  <div class="score-item">
+    <h2>4.8</h2>
+    <p>Food Quality</p>
+  </div>
+  <div class="score-item">
+    <h2>4.9</h2>
+    <p>Service</p>
+  </div>
+</div>
+
+<!-- PRESS -->
+<section class="press-section">
+  <h2>What critics are saying</h2>
+  <div class="press-grid">
+    <div class="press-card">
+      <p>"Amazing experience and unforgettable meals."</p>
+      <small>NY Times</small>
+    </div>
+    <div class="press-card">
+      <p>"One of the best restaurants in the city."</p>
+      <small>Eater</small>
+    </div>
+    <div class="press-card">
+      <p>"Desserts are simply world class."</p>
+      <small>Food Magazine</small>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section">
+  <h2>From our guests</h2>
+
+  <div class="review-card">
+    <strong>John D.</strong>
+    <p>★★★★★</p>
+    <p>Absolutely loved the food and service.</p>
+  </div>
+
+  <div class="review-card">
+    <strong>Sarah M.</strong>
+    <p>★★★★★</p>
+    <p>The ambiance is perfect for dinner dates.</p>
+  </div>
+
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to experience it?</h2>
+  <a href="contact.html" class="btn-primary">Reserve Now</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>&copy; 2026 Linda & Tastes</p>
+</footer>
+
+</body>
+</html>
